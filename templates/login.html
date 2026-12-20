@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <a href="/">Home</a> 
+
+    <form action="/login" method="POST">
+        <select name="role">
+            <option value="customer">Customer</option>
+            <option value="booking_agent">Booking Agent</option>
+            <option value="airline_staff">Airline Staff</option>
+        </select>
+        <input type="text" name="username" placeholder="Email (or Username for Staff)" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <button type="submit"> Login</button>
+    </form>
+
+    <p>Don't have an account? <a href="/register">Register here</a></p>
+
+    {% if error %}
+    <p>{{ error }}</p>
+    {% endif %}
+  </body>
+</html

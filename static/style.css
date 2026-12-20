@@ -1,0 +1,158 @@
+@import url('https://fonts.googleapis.com/css2?family=Russo+One&display=swap');
+
+
+h1 {
+    font-family: "Russo One", sans-serif;
+    font-size: 50px;
+    color: #031746;
+    margin-bottom: 0px;
+  }
+
+h3  {
+    font-size: 25px;
+    color:rgb(23, 23, 108);
+}
+
+p {
+    font-size: 15px;
+    color:rgb(3, 3, 84);
+}
+
+body {
+    margin: 0;
+    padding: 20px 30px;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background-color: #f4f7fb;
+    background-image:
+      linear-gradient(rgba(244, 247, 251, 0.88), rgba(244, 247, 251, 0.88)),
+      url("/static/background.jpg");
+    background-position: center, center;
+    background-size: cover, cover;
+    background-repeat: no-repeat, no-repeat;
+    background-attachment: fixed, fixed;
+}
+  
+  .login-box {
+    max-width: 420px;
+    margin: 60px auto;
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+  }
+  
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    margin-top: 12px;
+    margin-bottom: 24px;
+    font-size: 0.9rem;
+  }
+  
+  th {
+    background-color: #0f172a;
+    color: #ffffff;
+    text-align: left;
+    padding: 12px 14px;
+    font-weight: 600;
+  }
+  
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #1e293b;
+  }
+  
+  tr:hover td {
+    background-color: #f8fafc;
+  }
+
+  .charts-row {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.chart-box {
+    width: 340px;
+}
+
+.chart-box canvas {
+    max-width: 600px !important;
+    max-height: 600px !important;
+}
+
+input, select {
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-right: 6px;
+}
+
+form {
+    margin-top: 14px;
+}
+
+
+button {
+    background-color: #031746;
+    color: #ffffff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: rgb(23, 23, 108);
+}
+
+.register-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 820px;
+    margin-top: 16px;
+}
+
+.register-form {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.register-form.customer-card {
+    grid-column: span 2;
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.register-form h3,
+.register-form button {
+    grid-column: 1 / -1;
+}
+
+.register-form h3 {
+    margin: 0 0 6px 0;
+}
+
+.register-form input {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.register-form button {
+    margin-top: 6px;
+}

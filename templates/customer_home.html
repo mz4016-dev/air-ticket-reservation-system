@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Customer Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <a href="/">Home</a> 
+    <a href="/">Search Flights</a>
+    <a href="/logout">Logout</a>
+    <h1>Welcome, {{ username }}! </h1>
+    {% if error %}
+    <p>{{ error }}</p>
+    {% endif %}
+    <h3>My Upcoming Flights</h3>
+
+
+    <form action="/customer_home" method="GET">
+        <input type="date" name="start_date" placeholder="Start Date" >
+        <input type="date" name="end_date" placeholder="End Date" >
+        <input type="text" name="source" placeholder="Source">
+        <input type="text" name="destination" placeholder="Destination">
+        <button type="submit"> Filter </button>
+        <a href="/customer_home">Reset</a>
+    </form>
+
+    {% if flights %}
+    <table>
+        <tr>
+            <th>Ticket ID</th>
+            <th>Airline Name</th>
+            <th>Flight Number</th>
+            <th>Departure Airport</th>
+            <th>Departure Time</th>
+            <th>Arrival Airport</th>
+            <th>Arrival Time</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Purchase Date</th>
+        </tr>
+        {% for f in flights %}
+        <tr>
+            <td> {{ f.ticket_id }}</td>
+            <td> {{ f.airline_name }}</td>
+            <td> {{ f.flight_num }}</td>
+            <td> {{ f.departure_airport }}</td>
+            <td> {{ f.departure_time }}</td>
+            <td> {{ f.arrival_airport }}</td>
+            <td> {{ f.arrival_time }}</td>
+            <td> {{f.price }}</td>
+            <td> {{ f.status}}</td>
+            <td> {{f.purchase_date }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p> No upcoming flights found</p>
+    {% endif %}
+
+    <h3> Track My Spending</h3>
+    <p> Total Spent: <strong> ${{ total_spent }}</strong></p>
+
+    <form action="/customer_home" method="GET">
+        <input type="date" name="spend_start" required>
+        <input type="date" name="spend_end" required>
+        <button type="submit"> Check Spending </button>
+        <a href="/customer_home">Reset</a>
+    </form>
+
+    {% if monthly_spending %}
+    <table>
+        <tr>
+            <th>Month</th>
+            <th>Amount Spent</th>   
+        </tr>
+        {% for m in monthly_spending %}
+        <tr>
+            <td> {{ m.month }}</td>
+            <td> {{ m.monthly_spent }}</td>
+        </tr>  
+        {% endfor %} 
+    </table> 
+    {% else %}
+    <p>No spending records found.</p>
+    {% endif %}
+
+    </body>
+</html>

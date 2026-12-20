@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Agent Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <a href="/">Search & Purchase Flights</a>
+    <a href="/logout">Logout</a> 
+    <h1>Welcome, {{ username }}! </h1>
+    {% if error %}
+    <p>{{ error }}</p>
+    {% endif %}
+
+    <form action="/agent_home" method="GET">
+        <input type="date" name="start_date" placeholder="Start Date">
+        <input type="date" name="end_date" placeholder="End Date">
+        <input type="text" name="source" placeholder="Source">
+        <input type="text" name="destination" placeholder="Destination">
+        <button type="submit">Filter</button>
+        <a href="/agent_home">Reset</a>
+    </form>
+
+    {% if flights %}
+    <table>
+        <tr>
+            <th>Customer Email</th>
+            <th>Airline</th>
+            <th>Flight Number</th>
+            <th>From</th>
+            <th>Departure</th>
+            <th>To</th>
+            <th>Arrival</th>
+            <th>Price</th>
+            <th>Status</th>  
+        </tr>
+        {% for f in flights %}
+        <tr>
+            <td> {{ f.customer_email }}</td>
+            <td> {{ f.airline_name }}</td>
+            <td> {{ f.flight_num }}</td>
+            <td> {{ f.departure_airport }}</td>
+            <td> {{ f.departure_time }}</td>
+            <td> {{ f.arrival_airport }}</td>
+            <td> {{ f.arrival_time }}</td>
+            <td> ${{ f.price }}</td>
+            <td> {{ f.status }}</td>
+        </tr>
+        {% endfor %}
+
+        </table>
+        {% else %}
+        <p>No flights found.</p>
+        {% endif %}
+    
+        <p> Total Commission: ${{ total_commission }}</p>
+        <p> Average Commission: ${{ avg_commission }}</p>
+        <p> Total Tickets Sold: {{ total_tickets }}</p>
+
+        <form action="/agent_home" method="GET">
+            <button type="submit">Filter</button>
+            <input type="date" name="comm_start" required>
+            <input type="date" name="comm_end" required>
+            <a href="/agent_home">Reset</a>
+        </form>
+         
+        {% if top_customers_tickets %}
+        <table>
+            <tr>
+                <th>Customer Email</th>
+                <th>Ticket Count</th>   
+            </tr>
+            {% for c in top_customers_tickets %}
+            <tr>
+                <td> {{ c.customer_email }}</td>
+                <td> {{c.ticket_count }}</td>
+            </tr>  
+            {% endfor %} 
+        </table> 
+        {% else %}
+        <p>No spending records found.</p>
+        {% endif %}
+
+        {% if top_customers_commission %}
+        <table>
+            <tr>
+                <th>Customer Email</th>
+                <th>Total Commission</th>   
+            </tr>
+            {% for c in top_customers_commission %}
+            <tr>
+                <td> {{ c.customer_email }}</td>
+                <td> ${{c.total_comm }}</td>
+            </tr>  
+            {% endfor %} 
+        </table> 
+        {% else %}
+        <p>No spending records found.</p>
+        {% endif %}
+
+  </body>
+</html>

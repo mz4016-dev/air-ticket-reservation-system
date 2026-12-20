@@ -1,0 +1,357 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Staff Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <a href="/logout">Logout</a>
+    <h1>Welcome, {{ username }}! ({{ airline_name }})</h1>
+
+    {% if error %}
+      <p style="color: red;">{{ error }}</p>
+    {% endif %}
+    {% if message %}
+      <p style="color: green;">{{ message }}</p>
+    {% endif %}
+
+    <h3>View Flights</h3>
+    <form action="/staff_home" method="GET">
+        <input type="date" name="start_date">
+        <input type="date" name="end_date">
+        <input type="text" name="source" placeholder="Source">
+        <input type="text" name="destination" placeholder="Destination">
+        <button type="submit">Filter</button>
+        <a href="/staff_home">Reset</a>
+    </form>
+
+    {% if flights %}
+    <table>
+        <tr>
+            <th>Airline</th>
+            <th>Flight Number</th>
+            <th>From</th>
+            <th>Departure</th>
+            <th>To</th>
+            <th>Arrival</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Airplane ID</th>
+            <th>Customers</th>
+        </tr>
+        {% for f in flights %}
+        <tr>
+            <td>{{ f.airline_name }}</td>
+            <td>{{ f.flight_num }}</td>
+            <td>{{ f.departure_airport }}</td>
+            <td>{{ f.departure_time }}</td>
+            <td>{{ f.arrival_airport }}</td>
+            <td>{{ f.arrival_time }}</td>
+            <td>${{ f.price }}</td>
+            <td>{{ f.status }}</td>
+            <td>{{ f.airplane_id }}</td>
+            <td><a href="/staff_home?flight_num={{ f.flight_num }}">View Customers</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No flights found.</p>
+    {% endif %}
+
+    {% if flight_num %}
+    <h4>Customers on Flight {{ flight_num }}</h4>
+    {% if flight_customers %}
+    <table>
+        <tr>
+            <th>Email</th>
+            <th>Name</th>
+            <th>Phone Number</th>
+            <th>Passport Number</th>
+        </tr>
+        {% for c in flight_customers %}
+        <tr>
+            <td>{{ c.email }}</td>
+            <td>{{ c.name }}</td>
+            <td>{{ c.phone_number }}</td>
+            <td>{{ c.passport_number }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No customers found for this flight.</p>
+    {% endif %}
+    {% endif %}
+
+    {% if 'Operator' in permissions %}
+    <h3>Change Flight Status</h3>
+    <form action="/change_flight_status" method="POST">
+        <input type="text" name="flight_num" placeholder="Flight Number" required>
+        <select name="status" required>
+            <option value="upcoming">upcoming</option>
+            <option value="in-progress">in-progress</option>
+            <option value="delayed">delayed</option>
+        </select>
+        <button type="submit">Update Status</button>
+    </form>
+    {% endif %}
+
+    {% if 'Admin' in permissions %}
+    <h3>Create New Flight</h3>
+    <form action="/create_flight" method="POST">
+        <input type="text" name="flight_num" placeholder="Flight Number" required>
+        <input type="text" name="departure_airport" placeholder="Departure Airport" required>
+        <input type="datetime-local" name="departure_time" required>
+        <input type="text" name="arrival_airport" placeholder="Arrival Airport" required>
+        <input type="datetime-local" name="arrival_time" required>
+        <input type="number" step="0.01" name="price" placeholder="Price" required>
+        <select name="status" required>
+            <option value="upcoming">upcoming</option>
+            <option value="in-progress">in-progress</option>
+            <option value="delayed">delayed</option>
+        </select>
+        <input type="text" name="airplane_id" placeholder="Airplane ID" required>
+        <button type="submit">Create Flight</button>
+    </form>
+
+    <h3>Add Airplane</h3>
+    <form action="/add_airplane" method="POST">
+        <input type="text" name="airplane_id" placeholder="Airplane ID" required>
+        <input type="number" name="seats" placeholder="Seats" required>
+        <button type="submit">Add Airplane</button>
+    </form>
+
+    {% if airplanes %}
+    <table>
+        <tr>
+            <th>Airplane ID</th>
+            <th>Seats</th>
+        </tr>
+        {% for a in airplanes %}
+        <tr>
+            <td>{{ a.airplane_id }}</td>
+            <td>{{ a.seats }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    <h3>Add New Airport</h3>
+    <form action="/add_airport" method="POST">
+        <input type="text" name="airport_name" placeholder="Airport Name" required>
+        <input type="text" name="airport_city" placeholder="Airport City" required>
+        <button type="submit">Add Airport</button>
+    </form>
+
+    <h3>Grant New Permissions</h3>
+    <form action="/grant_permission" method="POST">
+        <input type="text" name="staff_username" placeholder="Staff Username" required>
+        <select name="permission_type" required>
+            <option value="Admin">Admin</option>
+            <option value="Operator">Operator</option>
+        </select>
+        <button type="submit">Grant Permission</button>
+    </form>
+
+    <h3>Add Booking Agent</h3>
+    <form action="/add_booking_agent" method="POST">
+        <input type="email" name="agent_email" placeholder="Agent Email" required>
+        <button type="submit">Add Booking Agent</button>
+    </form>
+    {% endif %}
+
+    <h3>Top 5 Booking Agents (Ticket Sales - Past Month)</h3>
+    {% if top_agents_month %}
+    <table>
+        <tr>
+            <th>Agent Email</th>
+            <th>Agent ID</th>
+            <th>Tickets Sold</th>
+        </tr>
+        {% for a in top_agents_month %}
+        <tr>
+            <td>{{ a.email }}</td>
+            <td>{{ a.booking_agent_id }}</td>
+            <td>{{ a.tickets_sold }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No records found.</p>
+    {% endif %}
+
+    <h3>Top 5 Booking Agents (Ticket Sales - Past Year)</h3>
+    {% if top_agents_year %}
+    <table>
+        <tr>
+            <th>Agent Email</th>
+            <th>Agent ID</th>
+            <th>Tickets Sold</th>
+        </tr>
+        {% for a in top_agents_year %}
+        <tr>
+            <td>{{ a.email }}</td>
+            <td>{{ a.booking_agent_id }}</td>
+            <td>{{ a.tickets_sold }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No records found.</p>
+    {% endif %}
+
+    <h3>Top 5 Booking Agents (Commission - Past Year)</h3>
+    {% if top_agents_commission %}
+    <table>
+        <tr>
+            <th>Agent Email</th>
+            <th>Agent ID</th>
+            <th>Total Commission</th>
+        </tr>
+        {% for a in top_agents_commission %}
+        <tr>
+            <td>{{ a.email }}</td>
+            <td>{{ a.booking_agent_id }}</td>
+            <td>${{ a.total_commission }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No records found.</p>
+    {% endif %}
+
+    <h3>Frequent Customers</h3>
+    {% if most_frequent_customer %}
+    <p>Most Frequent Customer (Past Year): {{ most_frequent_customer.name }} ({{ most_frequent_customer.email }}) — {{ most_frequent_customer.trip_count }} tickets</p>
+    {% else %}
+    <p>No records found.</p>
+    {% endif %}
+
+    <form action="/staff_home" method="GET">
+        <input type="email" name="customer_email" placeholder="Customer Email" required>
+        <button type="submit">View Customer Flights</button>
+    </form>
+
+    {% if customer_email %}
+    {% if customer_flights %}
+    <table>
+        <tr>
+            <th>Flight Number</th>
+            <th>From</th>
+            <th>Departure</th>
+            <th>To</th>
+            <th>Arrival</th>
+            <th>Status</th>
+        </tr>
+        {% for f in customer_flights %}
+        <tr>
+            <td>{{ f.flight_num }}</td>
+            <td>{{ f.departure_airport }}</td>
+            <td>{{ f.departure_time }}</td>
+            <td>{{ f.arrival_airport }}</td>
+            <td>{{ f.arrival_time }}</td>
+            <td>{{ f.status }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No flights found for this customer.</p>
+    {% endif %}
+    {% endif %}
+
+    <h3>View Reports (Tickets Sold)</h3>
+    <form action="/staff_home" method="GET">
+        <p>Total Tickets Sold: {{ total_tickets_period }}</p>
+        <button type="submit">Filter</button>
+        <input type="date" name="report_start" required>
+        <input type="date" name="report_end" required>
+        <a href="/staff_home">Reset</a>
+    </form>
+    <canvas id="ticketsChart" width="400" height="150"></canvas>
+
+    <h3>Comparison of Revenue Earned</h3>
+    <div class="charts-row">
+        <div class="chart-box">
+          <p>Last Month — Direct Sales: ${{ direct_month }} | Indirect Sales: ${{ indirect_month }}</p>
+          <canvas id="revMonthChart"></canvas>
+        </div>
+        <div class="chart-box">
+          <p>Last Year — Direct Sales: ${{ direct_year }} | Indirect Sales: ${{ indirect_year }}</p>
+          <canvas id="revYearChart"></canvas>
+        </div>
+      </div>
+
+    <h3>Top 3 Most Popular Destinations (Last 3 Months)</h3>
+    {% if top_dest_3m %}
+    <table>
+        <tr>
+            <th>City</th>
+            <th>Tickets Sold</th>
+        </tr>
+        {% for d in top_dest_3m %}
+        <tr>
+            <td>{{ d.airport_City }}</td>
+            <td>{{ d.visits }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No records found.</p>
+    {% endif %}
+
+    <h3>Top 3 Most Popular Destinations (Last Year)</h3>
+    {% if top_dest_1y %}
+    <table>
+        <tr>
+            <th>City</th>
+            <th>Tickets Sold</th>
+        </tr>
+        {% for d in top_dest_1y %}
+        <tr>
+            <td>{{ d.airport_City }}</td>
+            <td>{{ d.visits }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No records found.</p>
+    {% endif %}
+
+    <script id="chart-data" type="application/json">
+        {
+          "labels": [{% for row in monthly_tickets %}"{{ row.month }}"{% if not loop.last %},{% endif %}{% endfor %}],
+          "tickets": [{% for row in monthly_tickets %}{{ row.tickets_sold }}{% if not loop.last %},{% endif %}{% endfor %}],
+          "revMonth": [{{ direct_month }}, {{ indirect_month }}],
+          "revYear": [{{ direct_year }}, {{ indirect_year }}]
+        }
+      </script>
+  
+      <script>
+        const chartData = JSON.parse(document.getElementById('chart-data').textContent);
+  
+        new Chart(document.getElementById('ticketsChart'), {
+          type: 'bar',
+          data: {
+            labels: chartData.labels,
+            datasets: [{ label: 'Tickets Sold', data: chartData.tickets }]
+          }
+        });
+  
+        new Chart(document.getElementById('revMonthChart'), {
+          type: 'pie',
+          data: {
+            labels: ['Direct Sales', 'Indirect Sales'],
+            datasets: [{ data: chartData.revMonth }]
+          }
+        });
+  
+        new Chart(document.getElementById('revYearChart'), {
+          type: 'pie',
+          data: {
+            labels: ['Direct Sales', 'Indirect Sales'],
+            datasets: [{ data: chartData.revYear }]
+          }
+        });
+    </script>
+  </body>
+</html>

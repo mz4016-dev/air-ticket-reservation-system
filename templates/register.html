@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Register</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <a href="/">Home</a>
+    <h1>Register</h1>
+
+    <div class="register-grid">
+      <form class="register-form customer-card" action="/register_customer" method="POST">
+          <h3>Customer</h3>
+          <input type="text" name="name" placeholder="Name" required>
+          <input type="text" name="email" placeholder="Email" required>
+          <input type="password" name="password" placeholder="Password" required>
+          <input type="text" name="building_number" placeholder="Building Number" required>
+          <input type="text" name="street" placeholder="Street" required>
+          <input type="text" name="city" placeholder="City" required>
+          <input type="text" name="state" placeholder="State" required>
+          <input type="number" name="phone_number" placeholder="Phone Number" required>
+          <input type="text" name="passport_number" placeholder="Passport Number" required>
+          <input type="text" onfocus="(this.type='date')" name="passport_expiration" placeholder="Passport Expiration" required>
+          <input type="text" name="passport_country" placeholder="Passport Country" required>
+          <input type="text" onfocus="(this.type='date')" name="date_of_birth" placeholder="Date of Birth" required>
+          <button type="submit">Register Customer</button>
+      </form>
+
+      <form class="register-form" action="/register_agent" method="POST">
+          <h3>Booking Agent</h3>
+          <input type="text" name="email" placeholder="Email" required>
+          <input type="password" name="password" placeholder="Password" required>
+          <input type="number" name="booking_agent_id" placeholder="Booking Agent ID" style="grid-column: span 2;" required>
+          <button type="submit">Register Agent</button>
+      </form>
+
+      <form class="register-form" action="/register_staff" method="POST">
+          <h3>Airline Staff</h3>
+          <input type="text" name="username" placeholder="Username" required>
+          <input type="password" name="password" placeholder="Password" required>
+          <input type="text" name="first_name" placeholder="First Name" required>
+          <input type="text" name="last_name" placeholder="Last Name" required>
+          <input type="text" onfocus="(this.type='date')" name="date_of_birth" placeholder="Date of Birth" required>
+          <input type="text" name="airline_name" placeholder="Airline Name" required>
+          <button type="submit">Register Staff</button>
+      </form>
+    </div>
+
+    <p>Already have an account? <a href="/login">Login here</a></p>
+
+    {% if error %}
+    <p style="color: red;">{{ error }}</p>
+    {% endif %}
+  </body>
+</html>
